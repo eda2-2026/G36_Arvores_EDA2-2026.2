@@ -1,15 +1,32 @@
 # G36_Arvores_EDA2 - ControleAereo
 
-Sistema de linha de comando (CLI) em Python que simula o controle de tráfego aéreo
-de um setor do espaço aéreo, com os aviões organizados por altitude em árvores balanceadas: AVL e Rubro-Negra.
+Sistema de linha de comando em Python que simula um setor do espaço aéreo, com
+aviões organizados por altitude em uma árvore AVL ou Rubro-Negra.
 
-O objetivo do trabalho é aplicar as árvores estudadas em EDA2, implementando as
-árvores AVL e Rubro-Negra e comparando sua complexidade e seu desempenho conforme a
-quantidade de aviões cresce.
+O objetivo é implementar as duas árvores estudadas em EDA2 e comparar sua
+complexidade e seu desempenho conforme a quantidade de aviões cresce.
+
+## Estado da entrega — aproximadamente 80%
+
+O percentual representa uma estimativa de escopo em cinco blocos, não uma medição
+de horas nem um critério oficial de avaliação da disciplina. Os testes acompanham
+cada bloco implementado.
+
+| Bloco | Estado |
+| ----- | ------ |
+| 1. AVL, consultas, rotações e contadores | Implementado e testado |
+| 2. Rubro-Negra, consultas, rotações e recolorações | Implementado e testado |
+| 3. Setor aéreo, validações, alertas, simulação e CSV | Implementado e testado |
+| 4. CLI, escolha da árvore e visualização no terminal | Implementado e testado |
+| 5. Análise experimental, benchmark, gráficos e apresentação | Pendente |
+
+O sistema já pode ser demonstrado usando qualquer uma das árvores. Ainda faltam
+`casos.py`, `benchmark.py`, os resultados experimentais e o vídeo. As considerações
+teóricas abaixo não substituem essa etapa de comparação prática.
 
 ## Vídeo de apresentação
 
-_a gravar_
+_A gravar._
 
 ## Alunos
 
@@ -18,75 +35,172 @@ _a gravar_
 | 231011328 | Felipe de Aquino Campelo       |
 | 232000688 | Arthur Palhares Ferreira Silva |
 
-## Descrição
-
-Cada avião tem um código de voo (ex.: `GLO1234`) e uma altitude em metros. A chave
-da árvore é o par altitude e código, então os aviões ficam sempre ordenados do mais
-baixo para o mais alto, mesmo quando dois estão na mesma altitude.
-
-É possível registrar um avião, mudar a altitude, retirá-lo do setor (pouso ou saída),
-listar os aviões de uma faixa de altitude e simular vários ciclos em que os aviões
-sobem e descem. A cada mudança, o sistema compara o avião com o vizinho de cima e o
-de baixo na árvore e emite um alerta quando a separação vertical é menor que 300 m.
-A árvore pode ser desenhada no terminal, com as rotações feitas em cada operação.
-Os dados são persistidos em arquivo CSV.
-
-## Estruturas
-
-- Árvore AVL: árvore binária de busca que guarda a altura de cada nó e, quando o
-  fator de balanceamento passa de 1 ou -1, faz rotações simples ou duplas
-  (LL, RR, LR, RL). A altura fica em O(log n).
-- Árvore Rubro-Negra: cada nó é vermelho ou preto; nenhum vermelho tem filho
-  vermelho e todos os caminhos da raiz às folhas têm o mesmo número de nós pretos.
-  O balanceamento é mais frouxo que o da AVL (altura até 2 log₂(n + 1)), mas a
-  inserção faz no máximo 2 rotações e a remoção no máximo 3.
-- As duas árvores têm a mesma interface, e o setor aéreo pode usar qualquer uma.
-  O experimento compara a altura e as buscas, mais rápidas na AVL, com as rotações
-  em mudanças de altitude, menos frequentes na Rubro-Negra.
-- Mudar a altitude é remover e inserir de novo, em O(log n) nas duas árvores.
-- O alerta usa o antecessor e o sucessor do avião, em O(log n), sem comparar com
-  todos os outros aviões.
-- A listagem de uma faixa de altitude custa O(log n + k), sendo k o número de aviões
-  encontrados.
-- Cada operação informa o número de comparações, de rotações e, na Rubro-Negra,
-  de recolorações realizadas.
-
 ## Como executar
 
-Requisitos: Python 3.11+.
+Requisitos: Python 3.11+. A CLI usa apenas a biblioteca padrão.
+
+```bash
+python main.py --arvore avl
+python main.py --arvore rn
+```
+
+Por padrão, os dados são carregados de `voos.csv`. Para experimentar sem alterar a
+base de exemplo:
+
+```bash
+cp voos.csv /tmp/voos-demo.csv
+python main.py --arvore rn --dados /tmp/voos-demo.csv
+```
+
+Se o arquivo não existir, o setor começa vazio. Se o CSV for inválido, a aplicação
+informa o erro e encerra sem sobrescrevê-lo. A opção **0** salva e sai; **Ctrl+C**
+ou fim da entrada encerram sem salvar as alterações da sessão. Um erro ao salvar
+é exibido e o menu permanece aberto para que os dados em memória não sejam perdidos.
+
+### Menu
+
+| Opção | Ação |
+| ----- | ---- |
+| 1 | Registrar avião por código e altitude |
+| 2 | Mudar a altitude de um voo |
+| 3 | Retirar um avião do setor |
+| 4 | Listar os aviões por altitude e código |
+| 5 | Consultar uma faixa inclusiva de altitudes |
+| 6 | Desenhar a árvore e informar sua altura |
+| 7 | Simular ciclos de subida e descida |
+| 8 | Mostrar alertas entre aviões adjacentes |
+| 0 | Salvar o CSV e sair |
+
+O desenho é lateral: filhos direitos aparecem acima e esquerdos abaixo. Na AVL,
+`h` identifica a altura do nó; na Rubro-Negra, `V` e `P` representam vermelho e
+preto. Para manter a leitura, o menu limita o desenho a 64 aviões. Cada alteração
+exibe seus contadores e os eventos de rotação e recoloração realizados.
+
+## Modelo e regras do setor
+
+- Código: três letras e de um a quatro dígitos, como `GLO1234`. Espaços externos
+  são removidos e letras são convertidas para maiúsculas. Códigos são únicos.
+- Altitude: inteiro entre 0 e 15.000 metros.
+- Chave da árvore: `(altitude, codigo)`, permitindo vários aviões na mesma altitude.
+- Mudar a altitude remove a chave antiga e insere a nova. Uma entrada inválida é
+  rejeitada antes de alterar o setor.
+- Alertas: separação **menor que 300 m** entre vizinhos imediatos; exatamente
+  300 m não gera alerta. Empates de altitude também geram alerta.
+- Simulação: atualiza cada voo em ordem de código, com variação inteira aleatória
+  entre `-passo` e `+passo`, limitada a 0..15.000 m. A mesma semente e o mesmo estado
+  inicial reproduzem os movimentos nas duas árvores. O menu aceita de 1 a 100 ciclos.
+
+Após registro ou mudança de altitude, o sistema consulta apenas o antecessor e o
+sucessor da nova chave. Os alertas da simulação descrevem o instante de cada
+atualização sequencial. A opção 8 mostra os pares adjacentes em conflito no estado
+atual, sem duplicatas; ela não enumera todos os pares possíveis dentro de 300 m.
+A retirada de um avião não aproxima os vizinhos remanescentes em altitude.
+
+Este é um modelo didático de separação vertical: posição horizontal, velocidade,
+trajetória e regras operacionais de controle aéreo não fazem parte do escopo.
+
+O CSV usa UTF-8 e cabeçalho `codigo,altitude`. O carregamento valida todo o arquivo
+antes de substituir o setor, inclusive códigos repetidos. O salvamento grava os
+aviões em ordem de altitude. A forma exata da árvore pode mudar após recarregar,
+pois a ordem de inserção pode ser diferente; o conteúdo é preservado.
+
+## Estruturas e complexidade
+
+A AVL guarda a altura de cada nó e usa rotações LL, RR, LR e RL. A Rubro-Negra
+usa folhas sentinelas pretas, correção após inserção e remoção, raiz preta,
+ausência de vermelhos consecutivos e igual altura negra nos caminhos às folhas.
+Na implementação clássica usada aqui, a inserção faz no máximo duas rotações e
+a remoção, três; recolorações podem se propagar ao longo da árvore.
+
+As duas estruturas expõem a mesma interface: `inserir`, `remover`, `buscar`,
+`antecessor`, `sucessor`, `faixa`, `em_ordem`, `altura` e `desenhar`.
+
+| Operação | Complexidade |
+| -------- | ------------ |
+| Inserir, remover e buscar por chave | O(log n) |
+| Antecessor e sucessor | O(log n) |
+| Mudar altitude e verificar seus vizinhos | O(log n) |
+| Consultar faixa com k resultados | O(log n + k) |
+| Listar, desenhar ou listar alertas globais | O(n) nós visitados |
+| Consultar altura | AVL: O(1); Rubro-Negra: O(n), calculada para exibição |
+| Simular c ciclos com n aviões | O(c n log n), além da saída dos eventos |
+
+O setor mantém um dicionário auxiliar por código, com consulta esperada O(1),
+para localizar a chave atual de um voo. A ordenação por altitude, as alterações
+e as consultas de vizinhança/faixa são executadas nas árvores. As estruturas
+ocupam O(n); o histórico retornado pela simulação também armazena as operações e
+seus eventos, podendo ocupar O(c n log n).
+
+A AVL tem um limite de altura mais estrito, o que pode favorecer buscas. O custo
+real de buscas, rotações, recolorações e tempo precisa ser medido com a mesma
+carga nas duas árvores; não se presume uma vencedora antes do benchmark.
+
+### Convenção dos contadores
+
+`Estatisticas` contém `comparacoes`, `rotacoes`, `recoloracoes` e `eventos`.
+Comparações representam avaliações de chave por nó consultado: uma decisão de
+três vias conta como uma comparação; na consulta de faixa, conta-se uma por nó
+visitado. Testes de ponteiros, cores e alturas não entram nesse contador.
+Rotações duplas contam duas rotações. Recolorações contam apenas mudanças reais
+de cor de nós existentes, incluindo tornar a raiz preta; a cor inicial de um
+novo nó e a sentinela não entram na contagem.
+
+Cada operação da árvore inicia seus contadores em zero. No setor, registro e
+mudança de altitude somam também as consultas aos vizinhos; a mudança soma
+remoção e inserção. Na carga do CSV, a CLI mostra os totais acumulados da carga.
+Listagens completas e desenho não produzem contadores de comparação de chaves.
+
+## Uso por código
+
+```python
+from radar import SetorAereo
+
+setor = SetorAereo("rn")  # ou "avl"
+setor.registrar("GLO1234", 9000)
+operacao = setor.registrar("AZU4567", 9200)
+print(operacao.alertas)  # separação de 200 m
+print(operacao.estatisticas)
+setor.mudar_altitude("AZU4567", 9500)
+avioes, estatisticas = setor.faixa(8500, 10000)
+print(avioes)
+print(setor.arvore.desenhar())
+```
+
+## Testes
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python main.py
+python -m pytest -q
 ```
 
-Testes automatizados:
+Os testes verificam rotações, invariantes das duas árvores, operações aleatórias,
+limites de altura, inserções de 10 mil chaves ordenadas, consultas, validações,
+alertas, simulação reproduzível, CSV e fluxos reais da CLI em subprocessos.
+O Matplotlib listado nas dependências está reservado para a etapa do benchmark;
+não é necessário para usar a CLI.
 
-```bash
-python -m pytest
-```
+## Próximos passos — aproximadamente 20%
 
-Análise dos casos e experimento de desempenho:
-
-```bash
-python casos.py
-python benchmark.py
-```
-
-Os gráficos de altura, comparações, rotações e tempo ficam em `resultados/`.
+1. Criar `casos.py` com cargas ilustrativas e análise dos casos de cada árvore.
+2. Criar `benchmark.py` com as mesmas operações para AVL e Rubro-Negra, sementes
+   fixas e repetições, medindo altura, comparações, rotações, recolorações e tempo.
+3. Gerar CSVs e gráficos em `resultados/`, discutir os resultados e concluir a
+   documentação experimental.
+4. Gravar o vídeo de apresentação e adicionar o link neste README.
 
 ## Estrutura do projeto
 
-```
-main.py            CLI com menu interativo
-avl.py             árvore AVL com contadores de comparações e rotações
-rubro_negra.py     árvore Rubro-Negra com contadores de comparações, rotações e recolorações
-radar.py           avião, validações, setor aéreo, alertas e CSV
-casos.py           melhor, médio e pior caso
-benchmark.py       experimento de desempenho e gráficos
-voos.csv           base de exemplo
-test_*.py          testes automatizados
-resultados/        medições e gráficos do benchmark
+```text
+main.py              CLI com escolha da árvore e visualização
+arvore_base.py       contadores e consultas compartilhados
+avl.py               inserção, remoção e balanceamento AVL
+rubro_negra.py       inserção, remoção e balanceamento Rubro-Negra
+radar.py             avião, setor aéreo, alertas, simulação e CSV
+voos.csv             base de exemplo
+test_*.py            testes automatizados
+casos.py             pendente
+benchmark.py         pendente
+resultados/          pendente
 ```
