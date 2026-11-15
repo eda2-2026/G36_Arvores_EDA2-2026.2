@@ -4,16 +4,9 @@ Cada nó visitado conta uma comparação de chave (comparação de três vias).
 As operações devolvem Estatisticas com os contadores e as rotações feitas.
 """
 
-from dataclasses import dataclass, field
 from typing import Any
 
-
-@dataclass
-class Estatisticas:
-    comparacoes: int = 0
-    rotacoes: int = 0
-    recoloracoes: int = 0
-    eventos: list[str] = field(default_factory=list)
+from arvore_base import ConsultasArvore, Estatisticas
 
 
 class No:
@@ -39,7 +32,7 @@ def _fator(no: No) -> int:
     return _altura(no.esquerda) - _altura(no.direita)
 
 
-class ArvoreAVL:
+class ArvoreAVL(ConsultasArvore):
     def __init__(self) -> None:
         self.raiz: No | None = None
         self._tamanho = 0
@@ -132,75 +125,3 @@ class ArvoreAVL:
         _atualizar(nova_raiz)
         est.rotacoes += 1
         return nova_raiz
-
-    def buscar(self, chave: Any) -> tuple[Any, Estatisticas]:
-        """Devolve o valor ou None se a chave não existir."""
-        est = Estatisticas()
-        no = self.raiz
-        while no:
-            est.comparacoes += 1
-            if chave < no.chave:
-                no = no.esquerda
-            elif chave > no.chave:
-                no = no.direita
-            else:
-                return no.valor, est
-        return None, est
-
-    def antecessor(self, chave: Any) -> tuple[Any, Estatisticas]:
-        """Valor da maior chave menor que `chave` (que não precisa estar na árvore)."""
-        est = Estatisticas()
-        no, candidato = self.raiz, None
-        while no:
-            est.comparacoes += 1
-            if no.chave < chave:
-                candidato = no
-                no = no.direita
-            else:
-                no = no.esquerda
-        return (candidato.valor if candidato else None), est
-
-    def sucessor(self, chave: Any) -> tuple[Any, Estatisticas]:
-        """Valor da menor chave maior que `chave` (que não precisa estar na árvore)."""
-        est = Estatisticas()
-        no, candidato = self.raiz, None
-        while no:
-            est.comparacoes += 1
-            if no.chave > chave:
-                candidato = no
-                no = no.esquerda
-            else:
-                no = no.direita
-        return (candidato.valor if candidato else None), est
-
-    def faixa(self, inicio: Any, fim: Any) -> tuple[list[Any], Estatisticas]:
-        """Valores com inicio <= chave <= fim, em ordem; só desce onde pode haver resultado."""
-        est = Estatisticas()
-        encontrados: list[Any] = []
-
-        def visitar(no: No | None) -> None:
-            if no is None:
-                return
-            est.comparacoes += 1
-            if inicio < no.chave:
-                visitar(no.esquerda)
-            if inicio <= no.chave <= fim:
-                encontrados.append(no.valor)
-            if no.chave < fim:
-                visitar(no.direita)
-
-        visitar(self.raiz)
-        return encontrados, est
-
-    def em_ordem(self) -> list[Any]:
-        valores: list[Any] = []
-        pilha: list[No] = []
-        no = self.raiz
-        while pilha or no:
-            while no:
-                pilha.append(no)
-                no = no.esquerda
-            no = pilha.pop()
-            valores.append(no.valor)
-            no = no.direita
-        return valores
