@@ -17,11 +17,10 @@ Os testes acompanham cada bloco implementado.
 | 3. Setor aéreo, validações, alertas, simulação e CSV | Implementado e testado |
 | 4. CLI, escolha da árvore e visualização no terminal | Implementado e testado |
 | 5. Análise dos casos | Implementado e testado |
-| 6. Benchmark, gráficos e apresentação | Pendente |
+| 6. Benchmark e gráficos | Implementado e testado |
+| 7. Vídeo de apresentação | Pendente |
 
-O sistema já pode ser demonstrado usando qualquer uma das árvores. Ainda faltam
-`benchmark.py`, os resultados de tempo e gráficos e o vídeo. As considerações
-teóricas abaixo não substituem essa etapa de comparação prática.
+O sistema pode ser demonstrado com qualquer uma das árvores. Falta apenas o vídeo.
 
 ## Vídeo de apresentação
 
@@ -177,8 +176,8 @@ python -m pytest -q
 Os testes verificam rotações, invariantes das duas árvores, operações aleatórias,
 limites de altura, inserções de 10 mil chaves ordenadas, consultas, validações,
 alertas, simulação reproduzível, CSV e fluxos reais da CLI em subprocessos.
-O Matplotlib listado nas dependências está reservado para a etapa do benchmark;
-não é necessário para usar a CLI.
+O Matplotlib listado nas dependências é usado só pelo benchmark; não é necessário
+para usar a CLI.
 
 ## Análise dos casos
 
@@ -207,13 +206,46 @@ isolada não descreve todo o custo: há buscas, manutenção de alturas ou cores
 caminhadas por ponteiros. Em particular, caminhar até o sucessor durante a
 remoção não incrementa comparações de chave. O script não mede tempo.
 
+## Experimento de desempenho
+
+```bash
+python benchmark.py
+python benchmark.py --tamanhos 1024 4096 --amostras 2 --repeticoes 2
+```
+
+`benchmark.py` dá às duas árvores exatamente a mesma carga, para 1.024, 4.096,
+16.384 e 32.768 aviões, em dois cenários (aviões inseridos em ordem de altitude e
+em ordem aleatória), com 3 amostras e 3 repetições (semente 36). Cada execução mede
+três fases separadas: inserir os n aviões, fazer n buscas e fazer n mudanças de
+altitude de até 300 m (remover e inserir, como em `SetorAereo.mudar_altitude`).
+A ordem das árvores alterna entre repetições. Leva cerca de 40 s e grava em
+`resultados/` as medições (`medicoes.csv`), o resumo com medianas e desvios
+(`resumo.csv`), o ambiente (`ambiente.json`) e seis gráficos: altura, comparações
+por busca, rotações e recolorações por mudança de altitude e os dois tempos.
+
+Resultados com 32.768 aviões:
+
+- Altura: AVL 16 a 18; Rubro-Negra 19 na entrada aleatória e 28 na ordenada.
+- Buscas: 14,0 a 14,3 comparações por busca na AVL e 14,4 a 14,5 na Rubro-Negra.
+  O tempo de n buscas foi cerca de 40 ms na AVL e 55 ms na Rubro-Negra; como as
+  comparações quase não mudam, boa parte dessa diferença vem da implementação
+  (a Rubro-Negra testa a folha sentinela a cada nó).
+- Mudanças de altitude: 0,87 a 1,01 rotação por mudança na AVL e 0,72 a 0,84 na
+  Rubro-Negra, que também faz cerca de 3 recolorações. O tempo de n mudanças foi
+  cerca de 330 ms na AVL e 197 ms na Rubro-Negra: a AVL recalcula a altura em todo
+  o caminho até a raiz, enquanto a Rubro-Negra quase sempre para depois de poucas
+  recolorações.
+
+Conclusão: a AVL é mais baixa e busca um pouco melhor; a Rubro-Negra gira menos e
+foi cerca de 40% mais rápida nas mudanças de altitude. Num setor em que os aviões
+mudam de altitude o tempo todo, a Rubro-Negra compensa; se o setor fosse quase só
+consultas, a AVL seria a escolha. Os tempos dependem da máquina, e o crescimento
+medido é compatível com O(log n) por operação, mas medições não são prova de
+complexidade.
+
 ## Próximos passos
 
-1. Criar `benchmark.py` com as mesmas operações para AVL e Rubro-Negra, sementes
-   fixas e repetições, medindo altura, comparações, rotações, recolorações e tempo.
-2. Gerar CSVs e gráficos em `resultados/`, discutir os resultados e concluir a
-   documentação experimental.
-3. Gravar o vídeo de apresentação e adicionar o link neste README.
+1. Gravar o vídeo de apresentação e adicionar o link neste README.
 
 ## Estrutura do projeto
 
@@ -226,6 +258,6 @@ radar.py             avião, setor aéreo, alertas, simulação e CSV
 voos.csv             base de exemplo
 test_*.py            testes automatizados
 casos.py             análise dos casos por contagens de operações
-benchmark.py         pendente
-resultados/          pendente
+benchmark.py         experimento de desempenho e gráficos
+resultados/          medições, resumo, ambiente e gráficos do benchmark
 ```

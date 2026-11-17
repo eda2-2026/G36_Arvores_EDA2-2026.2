@@ -1,0 +1,15 @@
+{
+  "python": "3.12.15",
+  "plataforma": "macOS-26.6.2-arm64-arm-64bit",
+  "processador": "arm",
+  "tamanhos": [
+    1024,
+    4096,
+    16384,
+    32768
+  ],
+  "amostras": 3,
+  "repeticoes": 3,
+  "semente": 36,
+  "passo_altitude_m": 300
+}
