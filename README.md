@@ -6,11 +6,9 @@ aviões organizados por altitude em uma árvore AVL ou Rubro-Negra.
 O objetivo é implementar as duas árvores estudadas em EDA2 e comparar sua
 complexidade e seu desempenho conforme a quantidade de aviões cresce.
 
-## Estado da entrega — aproximadamente 80%
+## Estado da entrega
 
-O percentual representa uma estimativa de escopo em cinco blocos, não uma medição
-de horas nem um critério oficial de avaliação da disciplina. Os testes acompanham
-cada bloco implementado.
+Os testes acompanham cada bloco implementado.
 
 | Bloco | Estado |
 | ----- | ------ |
@@ -18,10 +16,11 @@ cada bloco implementado.
 | 2. Rubro-Negra, consultas, rotações e recolorações | Implementado e testado |
 | 3. Setor aéreo, validações, alertas, simulação e CSV | Implementado e testado |
 | 4. CLI, escolha da árvore e visualização no terminal | Implementado e testado |
-| 5. Análise experimental, benchmark, gráficos e apresentação | Pendente |
+| 5. Análise dos casos | Implementado e testado |
+| 6. Benchmark, gráficos e apresentação | Pendente |
 
 O sistema já pode ser demonstrado usando qualquer uma das árvores. Ainda faltam
-`casos.py`, `benchmark.py`, os resultados experimentais e o vídeo. As considerações
+`benchmark.py`, os resultados de tempo e gráficos e o vídeo. As considerações
 teóricas abaixo não substituem essa etapa de comparação prática.
 
 ## Vídeo de apresentação
@@ -181,14 +180,40 @@ alertas, simulação reproduzível, CSV e fluxos reais da CLI em subprocessos.
 O Matplotlib listado nas dependências está reservado para a etapa do benchmark;
 não é necessário para usar a CLI.
 
-## Próximos passos — aproximadamente 20%
+## Análise dos casos
 
-1. Criar `casos.py` com cargas ilustrativas e análise dos casos de cada árvore.
-2. Criar `benchmark.py` com as mesmas operações para AVL e Rubro-Negra, sementes
+```bash
+python casos.py
+python casos.py --tamanhos 31 127 1023 --amostras 20 --semente 36
+```
+
+O script utiliza chaves inteiras distintas, cargas crescentes, decrescentes e
+aleatórias. Cada árvore recebe as mesmas entradas e a mesma ordem de remoção
+(a ordem usada na inserção). Cargas ordenadas usam uma amostra; a aleatória usa,
+por padrão, dez permutações com semente fixa. As contagens exibidas são médias
+entre as amostras; inserção e remoção mostram totais da sequência completa.
+
+A busca presente percorre todas as chaves com peso uniforme e informa mínimo,
+média e máximo de comparações na árvore concreta. O melhor caso é a raiz, com
+uma comparação; o máximo corresponde à altura. Também são feitas buscas
+infrutíferas em cada lacuna entre chaves e nas duas extremidades. As árvores
+são esvaziadas por remoções, com verificação dos valores retornados.
+
+As cargas ordenadas ilustram o balanceamento, sem serem tratadas como extremos
+teóricos de inserção ou remoção. As médias aleatórias são estimativas empíricas.
+O pior caso de busca, inserção e remoção permanece O(log n) nas duas árvores;
+construir e esvaziar uma árvore inteira custa O(n log n). A contagem de rotações
+isolada não descreve todo o custo: há buscas, manutenção de alturas ou cores e
+caminhadas por ponteiros. Em particular, caminhar até o sucessor durante a
+remoção não incrementa comparações de chave. O script não mede tempo.
+
+## Próximos passos
+
+1. Criar `benchmark.py` com as mesmas operações para AVL e Rubro-Negra, sementes
    fixas e repetições, medindo altura, comparações, rotações, recolorações e tempo.
-3. Gerar CSVs e gráficos em `resultados/`, discutir os resultados e concluir a
+2. Gerar CSVs e gráficos em `resultados/`, discutir os resultados e concluir a
    documentação experimental.
-4. Gravar o vídeo de apresentação e adicionar o link neste README.
+3. Gravar o vídeo de apresentação e adicionar o link neste README.
 
 ## Estrutura do projeto
 
@@ -200,7 +225,7 @@ rubro_negra.py       inserção, remoção e balanceamento Rubro-Negra
 radar.py             avião, setor aéreo, alertas, simulação e CSV
 voos.csv             base de exemplo
 test_*.py            testes automatizados
-casos.py             pendente
+casos.py             análise dos casos por contagens de operações
 benchmark.py         pendente
 resultados/          pendente
 ```
