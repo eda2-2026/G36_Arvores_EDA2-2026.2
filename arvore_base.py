@@ -86,18 +86,27 @@ class ConsultasArvore:
         return valores
 
     def desenhar(self) -> str:
-        """Desenho lateral: filhos direitos acima, esquerdos abaixo."""
+        """Desenho lateral com ligações: filhos direitos acima, esquerdos abaixo."""
         if not self.raiz:
             return "(árvore vazia)"
         linhas = []
 
-        def visitar(no, nivel):
+        def rotulo(no) -> str:
+            if isinstance(no.chave, tuple):
+                altitude, codigo = no.chave
+                texto = f"{codigo:<7} {altitude:>6,} m".replace(",", ".")
+            else:
+                texto = str(no.chave)
+            detalhe = no.cor if hasattr(no, "cor") else f"h={no.altura}"
+            return f"{texto}  [{detalhe}]"
+
+        def visitar(no, prefixo, lado):
             if not no:
                 return
-            visitar(no.direita, nivel + 1)
-            detalhe = no.cor if hasattr(no, "cor") else f"h={no.altura}"
-            linhas.append(f"{'    ' * nivel}{no.chave} [{detalhe}]")
-            visitar(no.esquerda, nivel + 1)
+            visitar(no.direita, prefixo + ("│   " if lado == "esq" else "    "), "dir")
+            ligacao = {"raiz": "", "dir": "┌── ", "esq": "└── "}[lado]
+            linhas.append(f"{prefixo}{ligacao}{rotulo(no)}")
+            visitar(no.esquerda, prefixo + ("│   " if lado == "dir" else "    "), "esq")
 
-        visitar(self.raiz, 0)
+        visitar(self.raiz, "", "raiz")
         return "\n".join(linhas)

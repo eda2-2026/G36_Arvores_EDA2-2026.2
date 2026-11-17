@@ -81,7 +81,7 @@ def main(argv=None):
                     if len(setor) > 64:
                         print("Desenho limitado a 64 aviões para manter a leitura.")
                     else:
-                        print("Filhos direitos acima; esquerdos abaixo. V=vermelho, P=preto.")
+                        print("Mais alto em cima, mais baixo embaixo; raiz à esquerda. V=vermelho, P=preto.")
                         print(setor.arvore.desenhar())
                         print(f"Altura: {setor.arvore.altura()}")
                 elif opcao == "7":

@@ -69,7 +69,9 @@ ou fim da entrada encerram sem salvar as alterações da sessão. Um erro ao sal
 | 8 | Mostrar alertas entre aviões adjacentes |
 | 0 | Salvar o CSV e sair |
 
-O desenho é lateral: filhos direitos aparecem acima e esquerdos abaixo. Na AVL,
+O desenho é lateral, com a raiz à esquerda e linhas ligando cada nó aos filhos:
+filhos direitos aparecem acima e esquerdos abaixo, então o avião mais alto fica
+em cima. Cada nó mostra o código e a altitude. Na AVL,
 `h` identifica a altura do nó; na Rubro-Negra, `V` e `P` representam vermelho e
 preto. Para manter a leitura, o menu limita o desenho a 64 aviões. Cada alteração
 exibe seus contadores e os eventos de rotação e recoloração realizados.
