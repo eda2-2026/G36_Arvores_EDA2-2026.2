@@ -18,13 +18,13 @@ Os testes acompanham cada bloco implementado.
 | 4. CLI, escolha da árvore e visualização no terminal | Implementado e testado |
 | 5. Análise dos casos | Implementado e testado |
 | 6. Benchmark e gráficos | Implementado e testado |
-| 7. Vídeo de apresentação | Pendente |
+| 7. Vídeo de apresentação | Gravado |
 
-O sistema pode ser demonstrado com qualquer uma das árvores. Falta apenas o vídeo.
+O sistema pode ser demonstrado com qualquer uma das árvores.
 
 ## Vídeo de apresentação
 
-_A gravar._
+[Assistir à apresentação](https://drive.google.com/file/d/172VLGUnzaw6k27QwupXB68b31VUPb8Uz/view?usp=sharing)
 
 ## Alunos
 
@@ -244,10 +244,6 @@ mudam de altitude o tempo todo, a Rubro-Negra compensa; se o setor fosse quase s
 consultas, a AVL seria a escolha. Os tempos dependem da máquina, e o crescimento
 medido é compatível com O(log n) por operação, mas medições não são prova de
 complexidade.
-
-## Próximos passos
-
-1. Gravar o vídeo de apresentação e adicionar o link neste README.
 
 ## Estrutura do projeto
 
